@@ -1,0 +1,241 @@
+{
+  "schema_version": 2,
+  "id": "2026-12-05-pokhara-render-languages",
+  "date": "2026-12-05",
+  "category": "webgl",
+  "source": {
+    "awwwards_url": "https://www.awwwards.com/sites/ultralight-fly-over-pokhara",
+    "live_url": "https://ultralight.alexstreza.dev/?wp=Phewa+Lake&style=painted",
+    "title": "Ultralight: Fly over Pokhara",
+    "author": "Alex Streza",
+    "award_date": "",
+    "tags": ["webgl", "three.js", "travel", "map", "style-system", "nominee"],
+    "observed_at": "2026-12-05T11:20:00+08:00",
+    "route": "/?wp=Phewa+Lake&style=painted"
+  },
+  "summary": "用同一座盆地承载四套完整的渲染语法（painted / ASCII / retro / brutalist），切换时地形画法、页面底色、字体与控件一起换装；本次实现固定地图视角下的四语法切换片段。",
+  "strength": "tone-system",
+  "expression": "它的辨识度不来自某一种画风，而来自「同一地理结构可被四种语言重述而仍指向同一地点」。设计判断：切换之所以成立，是因为几何、相机与信息层级保持不变，只有渲染语法与排版系统变了；这支持了旅行产品的多视角看同一段航线，而不是四个互不相干的皮肤。观察事实：Awwwards 标注为 Nominee（非获奖），页面 canvas 为 three.js r186，脚本内每套语法都是独立配置对象（各自的 GLSL、uniform 调色板、投影与像素网格）。",
+  "composition": "固定地图视角：山脊横贯上半部（三层色带，最远一层带雪线），湖在右中偏下，城镇网格在左下并带街区底板，中部一枚飞行标记；底部信息卡以地名优先、季节与坐标次之。四语法图层顺序一致（地形→田块→水体→道路→建筑→注记），只有笔触、色域与字形不同。",
+  "highlights": [
+    {
+      "id": "h1",
+      "rank": 1,
+      "name": "一套几何，四种渲染语法",
+      "why_it_matters": "同一个盆地被重述为手绘、字符网格、CRT 像素与粗野色块，四种语言都能指认同一条山脊、同一片湖岸和同一处街区。移除这个关系后只剩一张普通插画地图，作品辨识度消失。",
+      "dependencies": ["同一份场景几何与取景", "每套语法独立的 GLSL 与 uniform 调色板", "像素网格/投影设定（ASCII 7×12 字符格、retro 0.34 gbuffer、ortho）", "字体与控件样式随语法切换"],
+      "evidence_ids": ["ev1", "ev2", "ev3", "ev4", "ev5"]
+    },
+    {
+      "id": "h2",
+      "rank": 2,
+      "name": "界面语言跟着画布一起换装",
+      "why_it_matters": "底色、墨色、字族、按钮圆角与信息卡边框同时改变，切换才像进入另一种制图传统，而不是给同一张图加滤镜。实测四套语法下 body 的计算样式各不相同。",
+      "dependencies": ["body[data-style] 驱动的样式变量", "一套 UI 组件在四种排版规则下仍保持同一信息层级"],
+      "evidence_ids": ["ev1", "ev2", "ev3", "ev4", "ev6"]
+    }
+  ],
+  "selected_fragment": {
+    "highlight_id": "h1",
+    "scope": "固定地图视角（非 3D 飞行）下的四套渲染语法：同一场景分别以笔刷色带、字符地形、低分辨率 CRT、粗野色块绘制，界面底色/字族/控件同步切换；含 1–4 键与按钮切换、窄屏重排、无 JS 文字退化。",
+    "rationale": "这是该作品最难被替代的关系：不是某种画风，而是一地四述、四述仍互相指认。它可以在不搬运原站素材的前提下用 Canvas 2D 复现；3D 飞行与写实地形实现成本高，且与语法切换的关系较弱。",
+    "invariants": [
+      {"id": "inv1", "description": "四种语法下湖的轮廓位置、山脊走向、城镇网格位置与相对尺度保持一致，可被认作同一地点。"},
+      {"id": "inv2", "description": "切换语法时地形绘制方式、页面底色/墨色、排版字族三者同步改变，不是叠加滤镜。"},
+      {"id": "inv3", "description": "四种语法下控件选中态与地点信息都清晰可读，地名优先、坐标次之。"},
+      {"id": "inv4", "description": "切换即时且状态可查询（body[data-mode] 与 aria-pressed），键盘 1–4 可用，无持续动画。"}
+    ],
+    "omitted": ["three.js 的 3D 相机飞行与地形网格", "Time of day（Morning/Sunset）光照档位", "地标卡片与 50 余种字体选择器", "加载阶段的地形色卡进度条", "原站预订流程与语言切换"],
+    "asset_substitutions": [
+      "原站 painted 地形纹理 → 程序化色带 + 确定性颗粒（无贴图）",
+      "原站 three.js/GLSL 渲染 → Canvas 2D 四套绘制函数（同一 SCENE 数据）",
+      "原站 Inter / JetBrains Mono / Departure Mono / Sporting Grotesque → 系统字体栈（Inter 可回退 Helvetica/Arial，等宽用 ui-monospace）"
+    ]
+  },
+  "motion_catalog": [
+    {
+      "name": "语法换装",
+      "target": "body 样式变量 + 画布重绘",
+      "trigger": "点击 Brush/Glyph/CRT/Block 胶囊或按 1–4",
+      "driver": "JS：setMode 同步改写 body[data-mode] 并重绘 Canvas 2D",
+      "duration": null,
+      "easing": null,
+      "delay": 0,
+      "states": [
+        {"name": "before", "description": "当前语法下的地形笔触、底色、字族与选中胶囊"},
+        {"name": "after", "description": "另一套语法的地形笔触、底色、字族，胶囊反色，画面在下一帧完成替换"}
+      ],
+      "status": "observed",
+      "evidence_ids": ["ev6"]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev1",
+      "claim": "Painted 语法：页面底色 rgb(243,238,227)、墨色 rgb(43,43,43)、UI 为 Inter、胶囊圆角 999px；画布为柔和渐变的彩绘地形。",
+      "status": "observed",
+      "method": "Chromium 1440×900 打开原站，点击 Painted 胶囊，截图并读取 body / button.pill 的 getComputedStyle",
+      "route": "/?wp=Phewa+Lake&style=painted",
+      "target": "body, button.pill, canvas#gl",
+      "action": "click Painted pill，等待稳定帧后截图并取样式",
+      "viewport": "1440x900",
+      "artifacts": ["shots/private/original-site-painted-1440.png"],
+      "publishable": false
+    },
+    {
+      "id": "ev2",
+      "claim": "ASCII 语法：底色 rgb(11,13,16)、墨色 rgb(215,221,227)、字体 JetBrains Mono、胶囊圆角 0；地形成为字符网格。",
+      "status": "observed",
+      "method": "点击 ASCII 胶囊后截图，并读取 body 与选中胶囊的计算样式；字符格宽高由脚本配置 snapCell:[7,12] 支持",
+      "route": "/?wp=Phewa+Lake&style=painted",
+      "target": "body, button.pill, canvas#gl",
+      "action": "click ASCII pill",
+      "viewport": "1440x900",
+      "artifacts": ["shots/private/original-site-ascii-1440.png"],
+      "publishable": false
+    },
+    {
+      "id": "ev3",
+      "claim": "Retro 语法：底色 rgb(24,20,37)、字体 Departure Mono（回退 Courier New）、选中胶囊为琥珀 rgb(254,174,52)；地形是低分辨率像素材质并带扫描线。",
+      "status": "observed",
+      "method": "点击 Retro 胶囊后截图，并读取计算样式",
+      "route": "/?wp=Phewa+Lake&style=painted",
+      "target": "body, button.pill, canvas#gl",
+      "action": "click Retro pill",
+      "viewport": "1440x900",
+      "artifacts": ["shots/private/original-site-retro-1440.png"],
+      "publishable": false
+    },
+    {
+      "id": "ev4",
+      "claim": "Brutalist 语法：底色 rgb(242,239,232)、Sporting Grotesque 标题、亮黄胶囊 rgb(255,212,0)、圆角 0；地形压成高饱和色块 + 粗黑描边 + 斜线。",
+      "status": "observed",
+      "method": "点击 Brutalist 胶囊后截图，并读取计算样式",
+      "route": "/?wp=Phewa+Lake&style=painted",
+      "target": "body, button.pill, canvas#gl",
+      "action": "click Brutalist pill",
+      "viewport": "1440x900",
+      "artifacts": ["shots/private/original-site-brutalist-1440.png"],
+      "publishable": false
+    },
+    {
+      "id": "ev5",
+      "claim": "公开 bundle 中四套语法各自是配置对象：painted(warp 14, fxaa, trees on)、ascii(projection ortho, snap cell [7,12], 字符图集)、retro(gbufferScale .34, pixel snap, uScan .07, 128 色表)、brutalist(projection ortho, pixel snap, uYellow/uBlue/uPink 平涂调色板, trees off)，各自带 GLSL。",
+      "status": "source-supported",
+      "method": "下载公开脚本 https://ultralight.alexstreza.dev/app.1ac13cd7.js，检索 style 配置对象与 uniform 字段",
+      "route": "/app.1ac13cd7.js",
+      "target": "app bundle",
+      "action": "grep style config",
+      "viewport": "n/a",
+      "artifacts": [],
+      "publishable": false
+    },
+    {
+      "id": "ev6",
+      "claim": "切换是即时的：点击后 body[data-style] 与选中胶囊 aria-pressed 同步改变，页面无换装过渡动画；原站滚动高度等于视口，没有滚动换幕。",
+      "status": "observed",
+      "method": "依次点击四个胶囊并读取 body.dataset / aria-pressed / documentElement.scrollHeight",
+      "route": "/?wp=Phewa+Lake&style=painted",
+      "target": "body, button.pill",
+      "action": "click all four pills in sequence",
+      "viewport": "1440x900",
+      "artifacts": ["shots/private/original-site-ascii-1440.png"],
+      "publishable": false
+    }
+  ],
+  "extracted_mechanism": "把地点与表示法分开：场景先固定成一份几何与信息层级（山脊、湖、城镇、注记），再让每个表示法提供自己的绘制原语、色域与排版规则，切换只替换表示法层。可迁移到任何需要多种视觉传统并置的地图/档案/品牌系统，关键是保持几何与信息顺序不变，并让界面外壳一起换装。",
+  "dont_copy": "原站价值建立在 three.js 体积地形与自有 GLSL 上，只学切换关系、不搬运 shader 与配色组合；ASCII 与 retro 若只做滤镜会失去重新绘制的差异。原站为 Awwwards Nominee，未查到获奖日期，不宣称获奖。信息卡在 1440 下会压住城镇右下角，是固定浮层的取舍，不据此贬低原站。",
+  "tokens": {
+    "colors": {
+      "brush_page": "#f3eee3",
+      "brush_ink": "#2b2b2b",
+      "ascii_page": "#0b0d10",
+      "ascii_ink": "#d7dde3",
+      "retro_page": "#181425",
+      "retro_accent": "#feae34",
+      "brutalist_page": "#f2efe8",
+      "brutalist_yellow": "#ffd400"
+    },
+    "typography": {
+      "brush_ui": "Inter / system-ui",
+      "ascii": "JetBrains Mono / ui-monospace",
+      "retro": "Departure Mono / Courier New",
+      "brutalist_display": "Sporting Grotesque / Inter",
+      "measured": "胶囊 12px、品牌词 13px/字距 2.86px"
+    },
+    "spacing": {
+      "pill_padding": "7px 12px",
+      "pill_radius": "999px（brush）→ 0px（其余三套）",
+      "info_card": "居中卡片，地名 22px，坐标 11px"
+    },
+    "motion": {
+      "switch": "即时换装，无过渡动画；无持续动画循环"
+    }
+  },
+  "api": "window.ATLAS.setMode('brush'|'glyph'|'crt'|'block')；window.ATLAS.mode 读取当前语法；window.ATLAS.draw() 强制重绘。按钮点击与 1–4 键走同一入口。",
+  "entrypoints": ["demo/index.html"],
+  "files": [
+    "demo/index.html",
+    "src/styles.css",
+    "src/scene.js",
+    "src/renderers.js",
+    "src/app.js",
+    "README.md",
+    "SPEC.json",
+    "shots/demo-brush-1440.png",
+    "shots/demo-glyph-1440.png",
+    "shots/demo-crt-1440.png",
+    "shots/demo-block-1440.png",
+    "shots/demo-narrow-390.png"
+  ],
+  "deps": [],
+  "reuse_hints": "适用于同一对象需要多种视觉传统的场景：档案/图集、品牌多语气版本、地图的写实与图解双模。先固定几何与信息顺序，再为每种语言定义绘制原语（色带/字符/像素/色块）与排版规则；若只想加滤镜，不适用。素材可为程序化图形，无需贴图。",
+  "repro_notes": "file:// 直接打开 demo；按钮或 1–4 切换。桌面 1440×900 取 cover 取景，窄屏 390×844 改为上置明信片带（scale = 宽 ×1.12），CRT 也走同一带区、不再全屏裁切。无 JS 时画布隐藏，noscript 提供文字记录。验收环境：Chromium 无头 1440×900/390×844，全程无 console 错误；未测真机触控与 Safari。",
+  "verification": {
+    "rendered_ok": true,
+    "console_errors": 0,
+    "screenshot": "shots/demo-brush-1440.png",
+    "checked_at": "2026-12-05T12:20:00+08:00",
+    "source_observed": true,
+    "mechanism_preserved": true,
+    "user_review": {
+      "passed": true,
+      "reviewer": "独立子代理 sa-0-72bbe464（未参与实现；Chromium 实测点击、键盘与窄屏）",
+      "cases": [
+        {
+          "invariant_id": "inv1",
+          "action": "依次点击 Brush/Glyph/CRT/Block，四张 1440×900 截图并抽取同坐标像素比对湖心与田块",
+          "observation": "四种语法下均为山脊横贯上部、湖在右中偏下、城镇网格在左下，相对尺度一致；湖心同一点在 brush 为灰绿、CRT 为青绿、Block 为蓝，说明是同一几何换语言而非四张无关图。Glyph 的湖依赖 ~ 字符与标签辨认，位置未丢。",
+          "viewport": "1440x900",
+          "result": "pass",
+          "artifacts": ["shots/demo-review-inv1-brush-1440.png", "shots/demo-review-inv1-glyph-1440.png", "shots/demo-review-inv2-crt-1440.png", "shots/demo-review-inv1-block-1440.png"]
+        },
+        {
+          "invariant_id": "inv2",
+          "action": "切换四种语法后读取 body 底色/墨色与字体族、胶囊底色，并目视画布笔触",
+          "observation": "brush 为 #f3eee3 / serif + 柔和色带；glyph 为 #0b0d10 / mono + 字符地形；CRT 为 #181425 / mono + 低分辨率扫描线；Block 为 #f2efe8 / Arial Black + 平涂色块与黑描边。三者同步改变，非滤镜叠加。",
+          "viewport": "1440x900",
+          "result": "pass",
+          "artifacts": ["shots/demo-review-inv1-brush-1440.png", "shots/demo-review-inv1-glyph-1440.png", "shots/demo-review-inv2-crt-1440.png", "shots/demo-review-inv1-block-1440.png"]
+        },
+        {
+          "invariant_id": "inv3",
+          "action": "在 390×844 下切换 Glyph 与 CRT，检查按钮排布、信息卡与地名/坐标可读性",
+          "observation": "四按钮换行但完整可点，选中态反色明显；信息卡完整显示地名、季节与坐标，未被裁切；窄屏地图标签偏小但仍可辨，CRT 修订后与其它语法同为上置明信片带。",
+          "viewport": "390x844",
+          "result": "pass",
+          "artifacts": ["shots/demo-review-inv3-glyph-390x844.png", "shots/demo-review-inv3-crt-390x844.png"]
+        },
+        {
+          "invariant_id": "inv4",
+          "action": "点击按钮并用键盘 1、4 切换；读取 body[data-mode] 与 aria-pressed；连续两帧比对画面；禁用 JS 后重载",
+          "observation": "切换同步完成（往返约 8ms），body 与 aria-pressed 立即一致；1→brush、4→block 生效；无 rAF 持续动画（间隔 2s 两帧逐像素无差异）；禁用 JS 后画布空白但标题、按钮、地名/坐标与 noscript 文字记录仍可读。",
+          "viewport": "1440x900",
+          "result": "pass",
+          "artifacts": ["shots/demo-review-inv4-key4-block-1440.png", "shots/demo-review-nojs-1440.png"]
+        }
+      ]
+    },
+    "note": "独立复核已通过；复核指出的信息卡压住城镇右下角为已知浮层取舍，记录于 dont_copy；窄屏 CRT 取景已在复核后统一为明信片带并重拍证据。"
+  }
+}

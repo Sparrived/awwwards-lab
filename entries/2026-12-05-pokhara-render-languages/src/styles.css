@@ -1,0 +1,284 @@
+/* Kestrel Air field atlas — one basin, four rendering grammars.
+   The overlay UI participates in the grammar: palette, type and edge
+   treatment are switched together with the canvas renderer. */
+
+:root {
+  --page: #f3eee3;
+  --ink: #2b2b2b;
+  --muted: #6f6a5f;
+  --rule: rgba(43, 43, 43, 0.22);
+  --accent: #b4392f;
+  --card: rgba(250, 246, 236, 0.95);
+  --card-ink: #2b2b2b;
+  --radius: 999px;
+  --pad: 14px 18px;
+  --display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --ui: Inter, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --track: 0.18em;
+  --wordmark-size: 16px;
+  --wordmark-weight: 600;
+  --wordmark-transform: none;
+  --place-weight: 500;
+  --shadow: none;
+}
+
+body[data-mode="glyph"] {
+  --page: #0b0d10;
+  --ink: #d7dde3;
+  --muted: #7d8894;
+  --rule: rgba(215, 221, 227, 0.24);
+  --accent: #e9dfc8;
+  --card: rgba(11, 13, 16, 0.78);
+  --card-ink: #d7dde3;
+  --radius: 0px;
+  --display: var(--mono);
+  --ui: var(--mono);
+  --track: 0.08em;
+  --wordmark-size: 15px;
+  --wordmark-weight: 500;
+  --wordmark-transform: uppercase;
+  --place-weight: 500;
+  --shadow: none;
+}
+
+body[data-mode="crt"] {
+  --page: #181425;
+  --ink: #ffffff;
+  --muted: #b8aecd;
+  --rule: rgba(254, 174, 52, 0.38);
+  --accent: #feae34;
+  --card: rgba(14, 11, 24, 0.86);
+  --card-ink: #ffffff;
+  --radius: 0px;
+  --display: var(--mono);
+  --ui: var(--mono);
+  --track: 0.1em;
+  --wordmark-size: 15px;
+  --wordmark-weight: 700;
+  --wordmark-transform: uppercase;
+  --place-weight: 700;
+  --shadow: 0 0 0 1px rgba(254, 174, 52, 0.35);
+}
+
+body[data-mode="block"] {
+  --page: #f2efe8;
+  --ink: #121212;
+  --muted: #3a3a3a;
+  --rule: #121212;
+  --accent: #2b59ff;
+  --card: #ffffff;
+  --card-ink: #121212;
+  --radius: 0px;
+  --display: "Arial Black", "Helvetica Neue", Impact, sans-serif;
+  --ui: "Helvetica Neue", Arial, sans-serif;
+  --track: -0.01em;
+  --wordmark-size: 19px;
+  --wordmark-weight: 900;
+  --wordmark-transform: uppercase;
+  --place-weight: 900;
+  --shadow: 6px 6px 0 #121212;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--ui);
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+#scene {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ---------- overlay ---------- */
+
+.brand,
+.grammars,
+.place,
+.credit {
+  position: fixed;
+  z-index: 2;
+}
+
+.brand {
+  top: 22px;
+  left: 24px;
+  display: grid;
+  gap: 4px;
+}
+
+.brand-mark {
+  margin: 0;
+  font-family: var(--display);
+  font-size: var(--wordmark-size);
+  font-weight: var(--wordmark-weight);
+  letter-spacing: var(--track);
+  text-transform: var(--wordmark-transform);
+  color: var(--ink);
+}
+
+.brand-sub {
+  margin: 0;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.grammars {
+  top: 20px;
+  right: 24px;
+  display: flex;
+  gap: 6px;
+}
+
+.pill {
+  appearance: none;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--ui);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 7px 12px;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.pill:hover { border-color: var(--ink); }
+
+.pill[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--page);
+}
+
+.pill:focus-visible,
+.place-keys kbd:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.place {
+  left: 50%;
+  bottom: 30px;
+  transform: translateX(-50%);
+  min-width: min(420px, calc(100vw - 48px));
+  padding: var(--pad);
+  text-align: center;
+  background: var(--card);
+  color: var(--card-ink);
+  border-radius: calc(var(--radius) / 1.6);
+  border: 1px solid var(--rule);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(3px);
+}
+
+body[data-mode="block"] .place {
+  border-width: 3px;
+  text-align: left;
+}
+
+.place-name {
+  margin: 0 0 4px;
+  font-family: var(--display);
+  font-weight: var(--place-weight);
+  font-size: 22px;
+  letter-spacing: var(--track);
+  text-transform: uppercase;
+}
+
+.place-season,
+.place-coords {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.place-coords {
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.place-keys {
+  margin: 10px 0 0;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.place-keys kbd {
+  display: inline-block;
+  padding: 1px 5px;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  font-family: var(--mono);
+  font-size: 10px;
+}
+
+.credit {
+  left: 24px;
+  bottom: 24px;
+  margin: 0;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  max-width: 22ch;
+}
+
+.noscript {
+  position: fixed;
+  top: 96px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(640px, calc(100vw - 48px));
+  margin: 0;
+  padding: 16px 18px;
+  background: var(--page);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  font-size: 13px;
+  line-height: 1.55;
+  z-index: 3;
+}
+
+/* ---------- narrow screens ---------- */
+
+@media (max-width: 760px) {
+  .brand { top: 16px; left: 16px; }
+  .grammars { top: 16px; right: 16px; flex-wrap: wrap; justify-content: flex-end; max-width: 46vw; }
+  .pill { padding: 6px 9px; font-size: 10px; }
+  .place {
+    bottom: 18px;
+    min-width: 0;
+    width: calc(100vw - 32px);
+    padding: 12px 14px;
+  }
+  .place-name { font-size: 18px; }
+  .place-keys { display: none; }
+  .credit { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body, .pill { transition: none; }
+}
+
+/* Without JS the canvas stays empty, so give the page a readable floor. */
+.no-js #scene { display: none; }

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kestrel Air — Namla Basin field atlas</title>
+<meta name="description" content="One basin, four rendering grammars: brush, glyph, CRT, block.">
+<link rel="stylesheet" href="../src/styles.css">
+</head>
+<body data-mode="brush">
+  <canvas id="scene" aria-label="Illustrated map of the Namla basin: a lake, a ridge line and a small town, drawn in the selected rendering grammar."></canvas>
+
+  <header class="brand">
+    <p class="brand-mark">KESTREL AIR</p>
+    <p class="brand-sub">NAMLA BASIN <span aria-hidden="true">·</span> 1,557 m</p>
+  </header>
+
+  <nav class="grammars" aria-label="Rendering grammar">
+    <button class="pill" type="button" data-mode="brush" aria-pressed="true">Brush</button>
+    <button class="pill" type="button" data-mode="glyph" aria-pressed="false">Glyph</button>
+    <button class="pill" type="button" data-mode="crt" aria-pressed="false">CRT</button>
+    <button class="pill" type="button" data-mode="block" aria-pressed="false">Block</button>
+  </nav>
+
+  <section class="place" aria-live="polite">
+    <h1 class="place-name">NAMLA BASIN</h1>
+    <p class="place-season">Late monsoon <span aria-hidden="true">·</span> millet harvest</p>
+    <p class="place-coords">27.6814° N 85.3241° E <span aria-hidden="true">·</span> 1,557 m</p>
+    <p class="place-keys"><kbd>1</kbd>–<kbd>4</kbd> switch grammar</p>
+  </section>
+
+  <p class="credit">Field atlas for Kestrel Air — original scene, four grammars.</p>
+
+  <noscript>
+    <p class="noscript">This atlas renders four visual grammars of one basin. The written record: Namla basin, late monsoon, 27.6814° N 85.3241° E, 1,557 m — lake at centre, ridge line north, mill quarter south-west.</p>
+  </noscript>
+
+  <script src="../src/scene.js"></script>
+  <script src="../src/renderers.js"></script>
+  <script src="../src/app.js"></script>
+</body>
+</html>

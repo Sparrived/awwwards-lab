@@ -158,5 +158,45 @@
     "title": "metic. – Take a closer look",
     "decision": "accepted",
     "reason": "**按住抬起的圆镜（hold-to-lift lens）**：按住时镜下纸面绕指针放大 1.6×，只有镜圈内浮出手写红墨批注，释放归位墨迹隐去；入库 `2026-10-11-loupe-hidden-ink`，第 2 轮独立复核 5/5 通过（复核揪出克隆体 border-box/content-box 错位并已修复）。原 v1 条目 paper-ink-catalog（只交了配色/字阶 token）已被取代；其主题样式表已解耦为 templates/gallery-theme.css 供画廊使用。"
+  },
+  {
+    "date": "2026-12-05",
+    "awwwards_url": "https://www.awwwards.com/sites/ultralight-fly-over-pokhara",
+    "live_url": "https://ultralight.alexstreza.dev/?wp=Phewa+Lake&style=painted",
+    "title": "Ultralight: Fly over Pokhara",
+    "decision": "accepted",
+    "reason": "真正出众处是**同一地形上的四套完整渲染语法**（Painted/ASCII/Retro/Brutalist）：点胶囊后 canvas 的 GLSL/调色板/投影与页面底色、字族、控件圆角一起换装，而山脊、湖岸、城镇仍指认同一地点；入库 `2026-12-05-pokhara-render-languages`，独立复核 4/4 不变量实测通过。原站标注 Nominee（非获奖）。"
+  },
+  {
+    "date": "2026-12-05",
+    "awwwards_url": "https://www.awwwards.com/sites/whats-left-behind",
+    "live_url": "https://thelunararchive.com/",
+    "title": "What's Left Behind",
+    "decision": "rejected",
+    "reason": "仅查 Awwwards 详情页（Nominee），未进入体验：滚动驱动的 NASA 物件 3D 与 AI 地形视频属重资产，与今日已选片段同属 3D 场景类，今日只保留一个来源以保质量"
+  },
+  {
+    "date": "2026-12-05",
+    "awwwards_url": "https://www.awwwards.com/sites/veyl-nacre",
+    "live_url": "",
+    "title": "VEYL / NACRE",
+    "decision": "rejected",
+    "reason": "仅查详情页（Nominee），未进入体验：以多段 3D 影片为主，素材不可替代性强，清洁室片段会失真"
+  },
+  {
+    "date": "2026-12-05",
+    "awwwards_url": "https://www.awwwards.com/sites/night-drive-racing-game",
+    "live_url": "",
+    "title": "Night Drive Racing Game",
+    "decision": "rejected",
+    "reason": "SOTD，但为 Three.js/WebGPU 竞速游戏（50+ 任务、物理、雨天），片段成本与本日预算不匹配；未进入体验"
+  },
+  {
+    "date": "2026-12-05",
+    "awwwards_url": "https://www.awwwards.com/sites/auge-experience",
+    "live_url": "",
+    "title": "AUGE Experience",
+    "decision": "rejected",
+    "reason": "SOTD，作品集/影像站；亮点偏转场与摄影素材，与今日 webgl 语法系统的可搬运性相比证据成本更高；未进入体验"
   }
 ]
