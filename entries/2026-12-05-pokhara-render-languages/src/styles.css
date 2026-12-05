@@ -280,5 +280,4 @@ body[data-mode="block"] .place {
   body, .pill { transition: none; }
 }
 
-/* Without JS the canvas stays empty, so give the page a readable floor. */
-.no-js #scene { display: none; }
+/* Without JS the canvas stays empty; the noscript block carries the record. */
